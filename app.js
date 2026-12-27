@@ -25,6 +25,29 @@
     semester: ''
   };
 
+  /* ================= HAPTIC FEEDBACK HELPER ================= */
+  const HAPTIC_PATTERNS = {
+    tap: 8,                  // subtle tick for pills, tabs, dropdowns, toolbar & symbols
+    toggle: 12,              // slightly firmer bump for switches & resets
+    action: 15,              // primary actions (Save PDF, Today)
+    confirm: [10, 40, 12],   // double pulse on saved preset / confirmed reset
+    warn: [18, 45, 18]       // gentle alert for blank fields on print
+  };
+
+  function triggerHaptic(type = 'tap') {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+      return;
+    }
+    try {
+      const pattern = Object.prototype.hasOwnProperty.call(HAPTIC_PATTERNS, type)
+        ? HAPTIC_PATTERNS[type]
+        : HAPTIC_PATTERNS.tap;
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore browsers or permission states that block vibration
+    }
+  }
+
   /* ================= SAFE STORAGE HELPERS ================= */
   function readStorage(key, fallback) {
     try {
@@ -549,6 +572,7 @@
   }
 
   btnResetStudent.addEventListener('click', () => {
+    triggerHaptic('toggle');
     removeStorage(STORAGE_KEYS.student);
     saveableInputs.forEach((input) => {
       const key = input.dataset.save;
@@ -617,6 +641,7 @@
         li.append(labelSpan, checkSpan);
         li.addEventListener('click', (e) => {
           e.stopPropagation();
+          triggerHaptic('tap');
           selectOption(idx);
         });
         menu.appendChild(li);
@@ -658,6 +683,7 @@
 
     trigger.addEventListener('click', (e) => {
       e.stopPropagation();
+      triggerHaptic('tap');
       if (menu.hidden) open();
       else close(false);
     });
@@ -812,9 +838,12 @@
     const code = document.getElementById('in-code').value.trim();
     const course = document.getElementById('in-course').value.trim();
     if (!code && !course) {
+      triggerHaptic('warn');
       alert('Enter a Course Code or Course Title before saving a preset.');
       return;
     }
+
+    triggerHaptic('confirm');
 
     const includeProf2 = Boolean(prof2Toggle && prof2Toggle.checked);
     const label = [code, course].filter(Boolean).join(' \u2014 ');
@@ -872,6 +901,7 @@
   btnDeletePreset.addEventListener('click', () => {
     const currentId = presetSelect.value;
     if (!currentId) return;
+    triggerHaptic('toggle');
     const remaining = getAllPresets().filter((p) => p.id !== currentId);
     saveAllPresets(remaining);
     renderPresetDropdown('');
@@ -942,7 +972,10 @@
       btn.className = 'sym-btn';
       btn.textContent = ch;
       btn.addEventListener('mousedown', (e) => e.preventDefault());
-      btn.addEventListener('click', () => insertSymbolInActiveField(ch));
+      btn.addEventListener('click', () => {
+        triggerHaptic('tap');
+        insertSymbolInActiveField(ch);
+      });
       greekGrid.appendChild(btn);
     });
     if (btnGreekCase) {
@@ -961,6 +994,7 @@
   document.querySelectorAll('.fmt-btn[data-wrap]').forEach((btn) => {
     btn.addEventListener('mousedown', (e) => e.preventDefault());
     btn.addEventListener('click', () => {
+      triggerHaptic('tap');
       wrapSelectionInActiveField(btn.dataset.wrap);
     });
   });
@@ -968,6 +1002,7 @@
   if (btnGreekToggle && greekPopover) {
     btnGreekToggle.addEventListener('mousedown', (e) => e.preventDefault());
     btnGreekToggle.addEventListener('click', () => {
+      triggerHaptic('tap');
       const willOpen = greekPopover.hidden;
       setDrawerOpen(btnGreekToggle, greekPopover, willOpen);
       if (willOpen) setDrawerOpen(btnSymbolsToggle, symbolsPopover, false);
@@ -977,6 +1012,7 @@
   if (btnGreekCase) {
     btnGreekCase.addEventListener('mousedown', (e) => e.preventDefault());
     btnGreekCase.addEventListener('click', () => {
+      triggerHaptic('tap');
       greekUppercase = !greekUppercase;
       renderGreekGrid();
     });
@@ -985,6 +1021,7 @@
   if (btnSymbolsToggle && symbolsPopover) {
     btnSymbolsToggle.addEventListener('mousedown', (e) => e.preventDefault());
     btnSymbolsToggle.addEventListener('click', () => {
+      triggerHaptic('tap');
       const willOpen = symbolsPopover.hidden;
       setDrawerOpen(btnSymbolsToggle, symbolsPopover, willOpen);
       if (willOpen) setDrawerOpen(btnGreekToggle, greekPopover, false);
@@ -994,7 +1031,10 @@
   document.querySelectorAll('.sym-btn').forEach((btn) => {
     btn.addEventListener('mousedown', (e) => e.preventDefault());
     btn.addEventListener('click', () => {
-      if (btn.dataset.insert) insertSymbolInActiveField(btn.dataset.insert);
+      if (btn.dataset.insert) {
+        triggerHaptic('tap');
+        insertSymbolInActiveField(btn.dataset.insert);
+      }
     });
   });
 
@@ -1083,7 +1123,9 @@
   };
 
   btnResetForm.addEventListener('click', () => {
+    triggerHaptic('toggle');
     if (!confirm('Reset all cover page fields to their default values?')) return;
+    triggerHaptic('confirm');
     Object.entries(FORM_DEFAULTS).forEach(([id, value]) => {
       const el = document.getElementById(id);
       if (el) el.value = value;
@@ -1121,7 +1163,10 @@
   }
 
   mobileTabs.forEach((tab) => {
-    tab.addEventListener('click', () => setMobileView(tab.dataset.mobileTab));
+    tab.addEventListener('click', () => {
+      triggerHaptic('tap');
+      setMobileView(tab.dataset.mobileTab);
+    });
   });
 
   /* ================= PDF NAMING & MISSING FIELD WARNING ================= */
@@ -1138,7 +1183,7 @@
   function checkBlankKeyFields() {
     if (layoutMode === 'blank') {
       printWarningBadge.hidden = true;
-      return;
+      return false;
     }
 
     const missing = KEY_PRINT_FIELDS.filter(({ id }) => {
@@ -1153,9 +1198,11 @@
       warningHideTimer = setTimeout(() => {
         printWarningBadge.hidden = true;
       }, 6000);
-    } else {
-      printWarningBadge.hidden = true;
+      return true;
     }
+
+    printWarningBadge.hidden = true;
+    return false;
   }
 
   function buildPdfTitle() {
@@ -1193,7 +1240,10 @@
   });
 
   if (prof2Toggle) {
-    prof2Toggle.addEventListener('change', syncFields);
+    prof2Toggle.addEventListener('change', () => {
+      triggerHaptic('toggle');
+      syncFields();
+    });
   }
 
   saveableInputs.forEach((input) => {
@@ -1207,6 +1257,7 @@
 
   document.querySelectorAll('.doc-type-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
+      triggerHaptic('tap');
       setDocType(btn.dataset.docType, true);
     });
   });
@@ -1218,6 +1269,7 @@
 
   document.querySelectorAll('[data-today]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      triggerHaptic('action');
       const picker = document.getElementById(btn.dataset.today);
       if (picker) {
         picker.value = getTodayISO();
@@ -1228,6 +1280,7 @@
 
   document.querySelectorAll('.mode-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
+      triggerHaptic('tap');
       themeState.mode = btn.dataset.mode;
       writeStorage(STORAGE_KEYS.theme, { mode: themeState.mode });
       applyTheme(false);
@@ -1236,6 +1289,7 @@
 
   document.querySelectorAll('.layout-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
+      triggerHaptic('tap');
       layoutMode = btn.dataset.layout;
       applyLayoutMode(true);
     });
@@ -1246,7 +1300,8 @@
   });
 
   btnPrint.addEventListener('click', () => {
-    checkBlankKeyFields();
+    const hasMissing = checkBlankKeyFields();
+    triggerHaptic(hasMissing ? 'warn' : 'action');
     document.title = buildPdfTitle();
     window.print();
   });
