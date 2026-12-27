@@ -15,9 +15,8 @@ Tap the [live link](https://iftekharshahriarafif.github.io/general-cover-page-su
 
 ### 02. Edit Your Details
 Use the form to fill in your department, course info, experiment/assignment title, instructor(s), student details, and dates.
-* **Filled & Blank Template layouts** — generate a fully typed cover page or a printable write-in layout without losing your saved data
-* **Quick sliding toggles** for **Color Mode** (`System` / `Light` / `Dark`), **Layout** (`Filled` / `Blank Template`), **Cover Page Type** (`Lab Report` / `Assignment`), and mobile **Edit Form / A4 Preview** tabs
-* **Auto-saved student info & course presets** (stored privately in your own browser)
+* **Filled & Blank Template layouts** — generate a fully typed cover page or a printable write-in layout without losing your saved data.
+* **Auto-saved student info & course presets** (stored privately in your own browser).
 
 ### 03. Save as PDF
 Once everything looks right, click **Save PDF** at the top to export a single-page A4 PDF.
