@@ -27,11 +27,11 @@
 
   /* ================= HAPTIC FEEDBACK HELPER ================= */
   const HAPTIC_PATTERNS = {
-  tap: 25,
-  toggle: 35,
-  action: 40,
-  confirm: [25, 50, 30],
-  warn: [40, 60, 40]
+    tap: 12,                 // subtle tick for pills, tabs, dropdowns, toolbar & symbols
+    toggle: 15,              // slightly firmer bump for switches & resets
+    action: 18,              // primary actions (Save PDF, Today)
+    confirm: [10, 40, 12],   // double pulse on saved preset / confirmed reset
+    warn: [18, 45, 18]       // gentle alert for blank fields on print
   };
 
   function triggerHaptic(type = 'tap') {
