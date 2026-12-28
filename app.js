@@ -1205,6 +1205,14 @@
     return false;
   }
 
+  function formatShortCourseCode(rawCode) {
+    const tokens = rawCode.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length >= 3 && /^[A-Za-z]+$/.test(tokens[0])) {
+      return `${tokens[0]} ${tokens[tokens.length - 1]}`;
+    }
+    return rawCode.trim();
+  }
+
   function buildPdfTitle() {
     const docType = docTypeInput.value.trim();
     if (layoutMode === 'blank') {
@@ -1212,19 +1220,27 @@
       return parts.join(' - ').replace(/[\\/:*?"<>|]+/g, '');
     }
 
-    const code = document.getElementById('in-code').value.trim();
+    const regRaw = regInput.value.trim();
+    const regShort = regRaw.length > 3 ? regRaw.slice(-3) : regRaw;
+
+    const codeRaw = document.getElementById('in-code').value.trim();
+    const codeShort = codeRaw ? formatShortCourseCode(codeRaw) : '';
+
+    const isAssignment = docType.toLowerCase().includes('assignment');
+    const shortLabel = isAssignment ? 'Asn' : 'Exp';
     const subPrefix = subtitlePrefixEl ? subtitlePrefixEl.textContent.trim() : '';
     const rawSub = subtitleInput
       ? subtitleInput.value.replace(/<[^>]*>/g, '').trim()
       : '';
     const cleanedSub = subPrefix
-      ? rawSub.replace(new RegExp(`^${escapeRegExp(subPrefix)}\\s*`, 'i'), '')
+      ? rawSub.replace(new RegExp(`^${escapeRegExp(subPrefix)}\\s*`, 'i'), '').trim()
       : rawSub;
-    const expNo = cleanedSub ? `${subPrefix} ${cleanedSub}`.trim() : '';
+    const formattedSub = /^\d+$/.test(cleanedSub) ? cleanedSub.padStart(2, '0') : cleanedSub;
+    const itemShort = formattedSub ? `${shortLabel}${formattedSub}` : '';
 
-    const parts = [docType, code, expNo].filter(Boolean);
+    const parts = [regShort, codeShort, itemShort].filter(Boolean);
     if (parts.length === 0) return ORIGINAL_DOC_TITLE;
-    return parts.join(' - ').replace(/[\\/:*?"<>|]+/g, '');
+    return parts.join(' ').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
   }
 
   /* ================= EVENT WIRING ================= */
@@ -1339,3 +1355,4 @@
   applyTheme(false);
   applyLayoutMode(false);
 })();
+```[cite: 1]
