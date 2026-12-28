@@ -1355,4 +1355,3 @@
   applyTheme(false);
   applyLayoutMode(false);
 })();
-```[cite: 1]
