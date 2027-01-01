@@ -37,12 +37,18 @@
 </head>
 
 <body>
-  <!-- ================= MOBILE TAB SWITCHER ================= -->
-  <nav class="mobile-tabs" aria-label="View Switcher">
-    <span class="seg-indicator mobile-tab-indicator" aria-hidden="true"></span>
-    <button type="button" class="mobile-tab active" data-mobile-tab="edit">Edit Form</button>
-    <button type="button" class="mobile-tab" data-mobile-tab="preview">A4 Preview</button>
-  </nav>
+  <!-- ================= MOBILE STICKY TOP BAR ================= -->
+  <div class="mobile-top-bar-wrap" aria-label="Mobile Header Actions">
+    <div class="mobile-top-bar">
+      <span class="mobile-top-title">Cover Page Form</span>
+      <div class="header-actions">
+        <button type="button" class="btn-mini" id="btn-reset-form-mobile"
+          title="Reset all form fields to defaults">Reset</button>
+        <button type="button" class="btn-print" id="btn-print-mobile">Save PDF</button>
+      </div>
+    </div>
+    <div class="print-warning-badge mobile-print-warning" id="mobile-print-warning-badge" role="status" aria-live="polite" hidden></div>
+  </div>
 
   <!-- ================= FLOATING ISLANDS SIDEBAR ================= -->
   <aside class="editor-panel" aria-label="Cover Page Form">
@@ -77,6 +83,79 @@
           <span class="seg-indicator layout-pill-indicator" aria-hidden="true"></span>
           <button type="button" class="seg-pill layout-pill active" data-layout="filled">Filled</button>
           <button type="button" class="seg-pill layout-pill" data-layout="blank">Blank Template</button>
+        </div>
+      </div>
+
+      <div class="theme-row palette-row">
+        <span class="form-group-title">Palette</span>
+        <div class="palette-swatches" id="palette-swatches" role="radiogroup" aria-label="Color Palette">
+          <button type="button" class="palette-swatch active" data-palette="classic" role="radio"
+            aria-checked="true" title="Default Classic" aria-label="Default Classic"
+            style="--swatch-primary: #1e4b8f; --swatch-tertiary: #6e3b52;"></button>
+          <button type="button" class="palette-swatch" data-palette="emerald" role="radio"
+            aria-checked="false" title="Forest Emerald" aria-label="Forest Emerald"
+            style="--swatch-primary: #1b5e43; --swatch-tertiary: #8c6d1f;"></button>
+          <button type="button" class="palette-swatch" data-palette="graphite" role="radio"
+            aria-checked="false" title="Black &amp; Graphite Ink" aria-label="Black and Graphite Ink"
+            style="--swatch-primary: #1F2933; --swatch-tertiary: #4E6E5D;"></button>
+          <button type="button" class="palette-swatch" data-palette="teal" role="radio"
+            aria-checked="false" title="Deep Teal" aria-label="Deep Teal"
+            style="--swatch-primary: #0d5c63; --swatch-tertiary: #b5651d;"></button>
+          <button type="button" class="palette-swatch" data-palette="sepia" role="radio"
+            aria-checked="false" title="Sepia Ink" aria-label="Sepia Ink"
+            style="--swatch-primary: #4a3525; --swatch-tertiary: #2e6b62;"></button>
+          <button type="button" class="palette-swatch" data-palette="slate" role="radio"
+            aria-checked="false" title="Slate Blue" aria-label="Slate Blue"
+            style="--swatch-primary: #2c4a6b; --swatch-tertiary: #8f6b29;"></button>
+          <button type="button" class="palette-add-btn" id="btn-custom-palette-toggle"
+            aria-expanded="false" aria-controls="custom-palette-popover"
+            title="Create custom color palette" aria-label="Create custom color palette">+</button>
+        </div>
+      </div>
+
+      <div class="custom-palette-popover" id="custom-palette-popover" hidden>
+        <div class="custom-palette-pickers">
+          <button type="button" class="color-trigger-pill is-editing" id="trigger-color-primary" data-color-role="primary">
+            <span class="color-trigger-dot" id="dot-color-primary" style="background: #1e4b8f;"></span>
+            <span class="color-trigger-meta">
+              <span class="color-trigger-label">Primary</span>
+              <span class="color-trigger-hex" id="hex-label-primary">#1E4B8F</span>
+            </span>
+          </button>
+          <button type="button" class="color-trigger-pill" id="trigger-color-tertiary" data-color-role="tertiary">
+            <span class="color-trigger-dot" id="dot-color-tertiary" style="background: #6e3b52;"></span>
+            <span class="color-trigger-meta">
+              <span class="color-trigger-label">Tertiary</span>
+              <span class="color-trigger-hex" id="hex-label-tertiary">#6E3B52</span>
+            </span>
+          </button>
+          <input type="hidden" id="custom-palette-primary" value="#1e4b8f" />
+          <input type="hidden" id="custom-palette-tertiary" value="#6e3b52" />
+        </div>
+
+        <div class="custom-color-picker-panel" id="custom-color-picker-panel">
+          <div class="color-sv-wrap" id="color-sv-wrap">
+            <canvas class="color-sv-canvas" id="color-sv-canvas" width="280" height="126"></canvas>
+            <span class="color-sv-cursor" id="color-sv-cursor" aria-hidden="true"></span>
+          </div>
+          <input type="range" class="color-hue-slider" id="color-hue-slider" min="0" max="360" value="216"
+            aria-label="Hue" />
+          <div class="color-hex-row">
+            <span class="color-live-swatch" id="color-live-swatch" style="background: #1e4b8f;"></span>
+            <input type="text" class="color-hex-input" id="color-hex-input" value="#1E4B8F" maxlength="7"
+              spellcheck="false" aria-label="Hex color code" />
+          </div>
+          <div class="color-preset-dots" id="color-preset-dots" aria-label="Academic ink presets"></div>
+        </div>
+
+        <div class="custom-palette-name-wrap">
+          <label class="sr-only" for="custom-palette-name">Palette Name (optional)</label>
+          <input type="text" id="custom-palette-name" placeholder="Palette name (optional)" maxlength="24" />
+        </div>
+
+        <div class="custom-palette-actions">
+          <button type="button" class="btn-mini danger" id="btn-delete-custom-palette" hidden>Delete Selected</button>
+          <button type="button" class="btn-mini primary-pill" id="btn-save-custom-palette">Save &amp; Apply</button>
         </div>
       </div>
 
@@ -158,36 +237,38 @@
           <label for="in-title" id="label-in-title">Experiment Name</label>
           <span class="scale-indicator" id="title-scale-badge" aria-live="polite"></span>
         </div>
-        <div class="title-font-row">
-          <label class="title-font-label" for="in-title-font">Title Font</label>
-          <div class="custom-select custom-select-compact" data-select="in-title-font">
-            <select id="in-title-font" class="native-select-hidden" tabindex="-1" aria-hidden="true">
-              <option value='"Cooper-Black", Georgia, serif' selected>Cooper (Default)</option>
-              <option value='"Times New Roman", Times, serif'>Times New Roman</option>
-            </select>
-            <button type="button" class="custom-select-trigger" id="trigger-title-font" aria-haspopup="listbox"
-              aria-expanded="false" aria-controls="menu-title-font">
-              <span class="custom-select-value">Cooper (Default)</span>
-              <svg class="custom-select-chevron" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
+        <div class="fmt-font-row">
+          <div class="fmt-toolbar" title="Select text in Title, Subtitle, or Course Title and click to format">
+            <span class="fmt-label">Format:</span>
+            <button type="button" class="fmt-btn" data-wrap="sup" title="Superscript: <sup>...</sup>">
+              X<sup>2</sup>
             </button>
-            <ul class="custom-select-menu" id="menu-title-font" role="listbox" aria-label="Title Font" hidden></ul>
+            <button type="button" class="fmt-btn" data-wrap="sub" title="Subscript: <sub>...</sub>">
+              X<sub>2</sub>
+            </button>
+            <button type="button" class="fmt-btn" id="btn-greek-toggle" aria-expanded="false"
+              aria-controls="greek-popover" title="Insert Greek letters">&Omega;</button>
+            <button type="button" class="fmt-btn" id="btn-symbols-toggle" aria-expanded="false"
+              aria-controls="symbols-popover" title="Insert math, physics & chemistry symbols">&plusmn;</button>
           </div>
-        </div>
-        <div class="fmt-toolbar" title="Select text in Title, Subtitle, or Course Title and click to format">
-          <span class="fmt-label">Format:</span>
-          <button type="button" class="fmt-btn" data-wrap="sup" title="Superscript: <sup>...</sup>">
-            X<sup>2</sup>
-          </button>
-          <button type="button" class="fmt-btn" data-wrap="sub" title="Subscript: <sub>...</sub>">
-            X<sub>2</sub>
-          </button>
-          <button type="button" class="fmt-btn" id="btn-greek-toggle" aria-expanded="false"
-            aria-controls="greek-popover" title="Insert Greek letters">&Omega;</button>
-          <button type="button" class="fmt-btn" id="btn-symbols-toggle" aria-expanded="false"
-            aria-controls="symbols-popover" title="Insert math, physics & chemistry symbols">&plusmn;</button>
+          <div class="title-font-inline">
+            <label class="sr-only" for="in-title-font">Title Font</label>
+            <div class="custom-select custom-select-compact" data-select="in-title-font">
+              <select id="in-title-font" class="native-select-hidden" tabindex="-1" aria-hidden="true">
+                <option value='"Cooper-Black", Georgia, serif' selected>Cooper (Default)</option>
+                <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+              </select>
+              <button type="button" class="custom-select-trigger" id="trigger-title-font" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="menu-title-font" title="Title Font">
+                <span class="custom-select-value">Cooper (Default)</span>
+                <svg class="custom-select-chevron" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+              <ul class="custom-select-menu" id="menu-title-font" role="listbox" aria-label="Title Font" hidden></ul>
+            </div>
+          </div>
         </div>
         <div class="symbols-popover greek-popover" id="greek-popover" hidden>
           <div class="greek-header">
@@ -327,9 +408,21 @@
       </div>
 
       <div class="field">
-        <label for="in-date1-picker" id="label-date1-picker">Date of Experiment</label>
+        <label for="trigger-date1" id="label-date1-picker">Date of Experiment</label>
         <div class="date-picker-row">
-          <input type="date" id="in-date1-picker" />
+          <div class="custom-date" data-date-input="in-date1-picker">
+            <input type="date" id="in-date1-picker" class="native-select-hidden" tabindex="-1" aria-hidden="true" />
+            <button type="button" class="custom-date-trigger" id="trigger-date1" aria-haspopup="dialog"
+              aria-expanded="false">
+              <span class="custom-date-value is-placeholder">Select date</span>
+              <svg class="custom-date-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" />
+                <path d="M5 1.8v2.4M11 1.8v2.4M2 6.5h12" fill="none" stroke="currentColor" stroke-width="1.4"
+                  stroke-linecap="round" />
+              </svg>
+            </button>
+            <div class="custom-date-popover" role="dialog" aria-label="Choose Date" hidden></div>
+          </div>
           <button type="button" class="btn-icon" data-today="in-date1-picker" title="Set to today">
             Today
           </button>
@@ -337,9 +430,21 @@
       </div>
 
       <div class="field">
-        <label for="in-date2-picker">Date of Submission</label>
+        <label for="trigger-date2">Date of Submission</label>
         <div class="date-picker-row">
-          <input type="date" id="in-date2-picker" />
+          <div class="custom-date" data-date-input="in-date2-picker">
+            <input type="date" id="in-date2-picker" class="native-select-hidden" tabindex="-1" aria-hidden="true" />
+            <button type="button" class="custom-date-trigger" id="trigger-date2" aria-haspopup="dialog"
+              aria-expanded="false">
+              <span class="custom-date-value is-placeholder">Select date</span>
+              <svg class="custom-date-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" />
+                <path d="M5 1.8v2.4M11 1.8v2.4M2 6.5h12" fill="none" stroke="currentColor" stroke-width="1.4"
+                  stroke-linecap="round" />
+              </svg>
+            </button>
+            <div class="custom-date-popover" role="dialog" aria-label="Choose Date" hidden></div>
+          </div>
           <button type="button" class="btn-icon" data-today="in-date2-picker" title="Set to today">
             Today
           </button>
@@ -458,6 +563,12 @@
       </article>
     </div>
   </main>
+  <!-- ================= MOBILE FLOATING BOTTOM TAB BAR ================= -->
+  <nav class="mobile-tabs" aria-label="View Switcher">
+    <span class="seg-indicator mobile-tab-indicator" aria-hidden="true"></span>
+    <button type="button" class="mobile-tab active" data-mobile-tab="edit">Edit Form</button>
+    <button type="button" class="mobile-tab" data-mobile-tab="preview">A4 Preview</button>
+  </nav>
 </body>
 
 </html>
